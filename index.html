@@ -28,7 +28,7 @@ const U=[{t:'Unit 1 · Colour Matters',r:'Colours can change how we feel. Many p
 {t:'Unit 7 · Art in the Open',r:'Artists painted a large mural on a school wall. It shows pearl divers and traditional boats of Bahrain.',q:[['What does the mural show?', 'Pearl divers and boats', 'Cars', 'Mountains', 'pearl divers'], ['The wall ___ by students last week.', 'was painted', 'painted', 'is painting', 'المبني للمجهول'], ['This statue ___ made of stone.', 'is', 'are', 'be', 'مفرد: is'], ['A large picture painted on a wall is a ___.', 'mural', 'novel', 'recipe', 'mural جدارية']]},
 {t:'Unit 8 · Don’t Panic!',r:'When the fire alarm rang, the students stayed calm. They left the building in a line and waited outside.',q:[['What did the students do?', 'Stayed calm and left', 'Hid inside', 'Ran and shouted', 'stayed calm'], ['If there is a fire, ___ the lift.', "don't use", 'not use', "doesn't use", 'أمر منفي'], ['You ___ follow the safety rules.', 'must', "mustn't", "can't", 'must للوجوب'], ['A sudden strong fear is ___.', 'panic', 'peace', 'pride', 'panic ذعر']]}];
 // ضع هنا رابط تطبيق الويب من Apps Script
-const API="PASTE_WEB_APP_URL_HERE";
+const API="https://script.google.com/macros/s/AKfycbxH5KmxAMCrRt2abszLIA5EA1HSODEQQeBjg49chktr5pO7Nail2RagjvQ2ZudxJ1caeA/exec";
 const $=document.getElementById("app");let me,seat,pin,u,i,score,wrong;
 const el=(tag,text,cls,fn,parent=$)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls||"";if(fn)e.onclick=fn;parent.appendChild(e);return e};
 async function call(data){const r=await fetch(API,{method:"POST",body:JSON.stringify({seat,pin,...data})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
