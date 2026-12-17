@@ -14,6 +14,10 @@ button{cursor:pointer;transition:.2s}button:hover{border-color:var(--ac);transfo
 input,select,.full{width:100%;box-sizing:border-box}
 .ok{border:2px solid var(--ok)}.no{border:2px solid var(--no)}.en{direction:ltr;text-align:left}.pic{font-size:72px;text-align:center}
 table{width:100%;border-collapse:collapse;font-size:14px}td{border-bottom:1px solid var(--line);padding:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.grid button{display:block;text-align:center;padding:18px 10px;border-radius:18px;background:linear-gradient(160deg,#1a2747,#0e1526);box-shadow:0 6px 18px #0006;white-space:pre-line}
+.grid button:hover{box-shadow:0 0 22px #f2c14e66}.stats{display:flex;gap:10px}.stats .c{flex:1;text-align:center;color:var(--ac);font-weight:700;white-space:pre-line}
+header{animation:glow 3s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 45px #f2c14e66}}
 @media print{:root{--tx:#000;--card:#fff;--ac:#000;--line:#999}body,header{background:#fff;box-shadow:none}button,input,select{display:none}}
 </style></head><body><main><header><div style="font-size:40px">📘✨</div><h1>Simple English</h1><div>الصف الثاني الإعدادي – مملكة البحرين</div><div class="en" style="text-align:center">Bilad Al Qadim Intermediate Boys' school</div></header>
 <div id="app"></div><footer class="c en">Prepared by: Ayman Bakry<br>Senior Teacher: Abbas Kadhem<br>Assistant Principal: Abdulah Delaim<br>Principal: Mohamed Ibrahim</footer></main>
@@ -36,8 +40,10 @@ function login(){$.innerHTML="";me=seat=pin=null;const a=el("input",""),b=el("in
 const m=el("p","");el("button","دخول","full",async()=>{seat=a.value.trim();pin=b.value.trim();m.textContent="⏳ جاري الدخول...";
 try{me=await call({action:"login"});home()}catch(e){m.textContent=e.message.includes("fetch")?"تعذّر الاتصال":e.message}})}
 const badge=p=>p>=280?["🏆","بطل Impact"]:p>=200?["🥇","متميز"]:p>=100?["🌟","نجم صاعد"]:["🌱","بداية موفقة"];
-function home(){$.innerHTML="";const [icon,title]=badge(me.points);el("div",icon,"pic");el("h2",me.name);el("p",`${title} – نقاطك: ${me.points} من 320`);
-U.forEach((x,k)=>el("button",x.t+(me.best[k+1]!=null?`  ${"⭐".repeat(me.best[k+1])} (${me.best[k+1]}/4)`:""),"full en",()=>{u=k;i=score=0;wrong=[];ask()}));
+function home(){$.innerHTML="";const [icon,title]=badge(me.points),done=Object.keys(me.best).length;el("div",icon,"pic");el("h2","أهلاً "+me.name);
+const st=el("div","","stats");[`${me.points}\nالنقاط`,`${done}/8\nالوحدات المنجزة`,`${title}\nوسامك`].forEach(t=>el("div",t,"c",0,st));
+el("h2","✨ اختر رحلتك التعليمية");const g=el("div","","grid"),icons=["🎨","😊","💻","🐠","🏜️","🍎","🖼️","🚨"];
+U.forEach((x,k)=>el("button",`${icons[k]}\n${x.t}\n${me.best[k+1]!=null?"⭐".repeat(me.best[k+1])+" "+me.best[k+1]+"/4":"ابدأ الآن ▶"}`,"",()=>{u=k;i=score=0;wrong=[];ask()},g));
 el("button","🚪 تسجيل الخروج","full",login)}
 function ask(){$.innerHTML="";const x=U[u],q=x.q[i];
 el("p",`السؤال ${i+1} من ${x.q.length}`);el("div",x.r,"c en");el("h3",q[0],"en");
