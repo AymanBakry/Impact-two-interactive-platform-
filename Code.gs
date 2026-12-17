@@ -42,7 +42,7 @@ function handle(d) {
   const best = {};
   res.getDataRange().getValues().slice(1).forEach(r => {
     if (String(r[1]) === seat) best[r[3]] = Math.max(best[r[3]] || 0, r[4]);
-  });
+  });function doGet() { return out({ok: true}); }
   const points = Object.values(best).reduce((a, b) => a + b * 10, 0);
   s.getRange(i + 1, 4).setValue(points);
   return {name: name, points: points, best: best};
