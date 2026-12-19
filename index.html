@@ -18,9 +18,26 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{border-bottom:1px so
 .grid button{display:block;text-align:center;padding:18px 10px;border-radius:18px;background:linear-gradient(160deg,#1a2747,#0e1526);box-shadow:0 6px 18px #0006;white-space:pre-line}
 .grid button:hover{box-shadow:0 0 22px #f2c14e66}.stats{display:flex;gap:10px}.stats .c{flex:1;text-align:center;color:var(--ac);font-weight:700;white-space:pre-line}
 header{animation:glow 3s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 45px #f2c14e66}}
+body{font-size:18px}
+header{padding:26px 12px}h1{font-size:3rem;letter-spacing:1px;text-shadow:0 0 24px #f2c14e88}
+header .sch{font-size:1.15rem;color:#ffe9a8;margin-top:6px}
+.c{backdrop-filter:blur(6px);background:#111a2ecc}
+input{font-size:20px;text-align:center;padding:14px}
+button.full{padding:14px;font-size:18px}
+.team{margin:22px 0;padding:18px;border:2px solid var(--ac);border-radius:20px;background:linear-gradient(135deg,#2a1f08,#111a2e);box-shadow:0 0 28px #f2c14e22}
+.team h3{margin:0 0 12px;text-align:center;color:var(--ac);font-size:1.3rem;letter-spacing:3px}
+.team .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.team .m{text-align:center;padding:14px 8px;border-radius:14px;background:#0b1222;border:1px solid var(--line)}
+.team .role{font-size:.85rem;color:#9fb0d6;text-transform:uppercase;letter-spacing:2px}
+.team .nm{font-size:1.7rem;font-weight:800;color:#fff;line-height:1.3;margin-top:4px}
+.team .m.top{grid-column:1/-1;border-color:var(--ac)}.team .m.top .nm{font-size:2.1rem;color:var(--ac)}
 @media print{:root{--tx:#000;--card:#fff;--ac:#000;--line:#999}body,header{background:#fff;box-shadow:none}button,input,select{display:none}}
-</style></head><body><main><header><div style="font-size:40px">📘✨</div><h1>Simple English</h1><div>الصف الثاني الإعدادي – مملكة البحرين</div><div class="en" style="text-align:center">Bilad Al Qadim Intermediate Boys' school</div></header>
-<div id="app"></div><footer class="c en">Prepared by: Ayman Bakry<br>Senior Teacher: Abbas Kadhem<br>Assistant Principal: Abdulah Delaim<br>Principal: Mohamed Ibrahim</footer></main>
+</style></head><body><main><header><div style="font-size:40px">📘✨</div><h1>Simple English</h1><div>الصف الثاني الإعدادي – مملكة البحرين</div><div class="en sch" style="text-align:center">Bilad Al Qadim Intermediate Boys' school</div></header>
+<div id="app"></div><footer class="team en"><h3>OUR TEAM</h3><div class="row">
+<div class="m top"><div class="role">Principal</div><div class="nm">Mohamed Ibrahim</div></div>
+<div class="m"><div class="role">Assistant Principal</div><div class="nm">Abdulah Delaim</div></div>
+<div class="m"><div class="role">Senior Teacher</div><div class="nm">Abbas Kadhem</div></div>
+<div class="m top"><div class="role">Prepared by</div><div class="nm">Ayman Bakry</div></div></div></footer></main>
 <script>
 window.onerror=(m,f,l)=>{document.getElementById("app").innerHTML="<div class=c style=direction:ltr>Error: "+m+" (line "+l+")</div>"};
 // كل سؤال: [النص، الإجابة الصحيحة، خطأ، خطأ، الشرح]
@@ -37,7 +54,7 @@ const API="https://script.google.com/macros/s/AKfycbzx1KYixGt0KGtS2t3m_18NSI6APK
 const $=document.getElementById("app");let me,seat,pin,u,i,score,wrong;
 const el=(tag,text,cls,fn,parent=$)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls||"";if(fn)e.onclick=fn;parent.appendChild(e);return e};
 async function call(data){const r=await fetch(API,{method:"POST",body:JSON.stringify({seat,pin,...data})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
-function login(){$.innerHTML="";me=seat=pin=null;const a=el("input",""),b=el("input","");a.placeholder="رقم الجلوس";b.placeholder="الرمز السري";b.type="password";a.inputMode=b.inputMode="numeric";setTimeout(()=>el("button","📊 لوحة الإحصائيات والتقارير 🔒","full",teacher));
+function login(){$.innerHTML="";me=seat=pin=null;el("div","🔐","pic");el("h2","ادخل برقم الجلوس والرمز السري");const a=el("input",""),b=el("input","");a.placeholder="رقم الجلوس";b.placeholder="الرمز السري";b.type="password";a.inputMode=b.inputMode="numeric";setTimeout(()=>el("button","📊 لوحة الإحصائيات والتقارير 🔒","full",teacher));
 const m=el("p","");el("button","دخول","full",async()=>{seat=a.value.trim();pin=b.value.trim();m.textContent="⏳ جاري الدخول...";
 try{me=await call({action:"login"});home()}catch(e){m.textContent=e.message.includes("fetch")?"تعذّر الاتصال":e.message}})}
 const badge=p=>p>=280?["🏆","بطل Impact"]:p>=200?["🥇","متميز"]:p>=100?["🌟","نجم صاعد"]:["🌱","بداية موفقة"];
