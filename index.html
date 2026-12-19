@@ -45,8 +45,11 @@ const U=[{"t": "Unit 1 · Colour Matters", "r": "Colours can change how we feel.
 let R=[],res=[],ans=[],mode="p";const flat=t=>t.flatMap(([c,its])=>its.map(i=>{const a=[...i];a.ctx=c;return a}));
 const nz=t=>String(t).toLowerCase().replace(/[’‘]/g,"'").replace(/[.?!]+$/,"").replace(/\s+/g," ").trim();
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-const BASE=U.map(x=>x.q.slice());let EX=[],HID=new Set();
+const LS=[["Hello, this is Sara. I bought a bright yellow T-shirt for the party on Friday.", "What did Sara buy?", "A yellow T-shirt", "A red dress", "A blue bag"], ["The doctor said I have the flu. I must stay at home for three days and drink lots of water.", "How long must he stay at home?", "Three days", "One week", "Two days"], ["Remember, you mustn't tell anyone your password. You should change it every month.", "What should you do every month?", "Change your password", "Buy a new phone", "Delete your profile"], ["Last Saturday divers found an old ship near the harbour. It sank more than a hundred years ago.", "Where did the divers find the ship?", "Near the harbour", "In the desert", "At the museum"], ["Camels have lived in the desert for thousands of years. They can walk for days without drinking.", "What can camels do?", "Walk for days without drinking", "Swim in the sea", "Live in the cold"], ["I'm going to cook vegetable soup tonight. If I use the leftovers, I won't waste any food.", "Why will she use the leftovers?", "To avoid wasting food", "To save time", "To buy less soup"], ["Have you seen the new mural? Students painted it last week on the school wall.", "Who painted the mural?", "Students", "Teachers", "Visitors"], ["While I was sleeping, the alarm rang. I stayed calm and walked to the stairs.", "What did he do after the alarm rang?", "Walked to the stairs", "Used the lift", "Hid under a table"]];LS.forEach((l,k)=>U[k].test.push(["Part 2 · Listening (press ▶, you can listen twice)",[["l",...l,"",]]]));
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.9;speechSynthesis.speak(u)}catch(e){alert("المتصفح لا يدعم الصوت")}};
+const BASE=U.map(x=>x.q.slice()),BT=U.map(x=>x.test);let EX=[],HID=new Set();
 function allQ(k){const o=[];BASE[k].forEach((q,j)=>{const id="b"+(k+1)+"_"+j;if(!HID.has(id))o.push({id,q})});EX.filter(e=>e.unit==k+1).forEach(e=>o.push({id:e.id,q:e.q}));return o}
+function testQ(k){const o=[];let j=0;BT[k].forEach(([c,its])=>its.forEach(i=>{const id="bt"+(k+1)+"_"+j++;if(!HID.has(id)){const a=[...i];a.ctx=c;o.push({id,q:a})}}));EX.filter(e=>e.unit==k+11).forEach(e=>{const a=[...e.q];a.ctx="Teacher question";o.push({id:e.id,q:a})});return o}
 async function loadQs(){try{const j=await call({action:"qs"});EX=j.qs.filter(r=>r.type!="hide");HID=new Set(j.qs.filter(r=>r.type=="hide").map(r=>r.id));U.forEach((x,k)=>x.q=allQ(k).map(o=>o.q))}catch(e){}}
 const API="https://script.google.com/macros/s/AKfycbwg0wCOvxI1QqitJH8a6gRsWGqX7Ypz5XICxeRikTFE3w4fF47RCV7HlNxFl2Ekc6NRRw/exec";
 const $=document.getElementById("app");let me,seat,pin,u,i,score,wrong;
@@ -63,18 +66,20 @@ const st=el("div","","stats");[`${me.points}\nالنقاط`,`${done}/8\nالوح
 el("h2","✨ اختر رحلتك التعليمية");const g=el("div","","grid"),icons=["🎨","😊","💻","🐠","🏜️","🍎","🖼️","🚨"];
 U.forEach((x,k)=>el("button",`${icons[k]}\n${x.t}\n${me.best[k+1]!=null?"⭐".repeat(me.best[k+1])+" "+me.best[k+1]+"/4":"ابدأ الآن ▶"}`,"",()=>{if(!U[k].q.length)return alert("لا توجد أسئلة في هذه الوحدة");mode="p";u=k;i=0;score=0;wrong=[];res=[];ans=[];R=mix(U[k].q).slice(0,4);ask()},g));
 el("h2","📝 اختبارات الوحدات (بنمط KEY)");const g2=el("div","","grid");
-U.forEach((x,k)=>el("button",`📝\n${x.t}\n${me.best[k+11]!=null?"⭐ "+me.best[k+11]+"/8":"ابدأ الاختبار ▶"}`,"",()=>{mode="t";u=k;i=0;score=0;wrong=[];res=[];ans=[];R=flat(U[k].test);ask()},g2));
+U.forEach((x,k)=>el("button",`📝\n${x.t}\n${me.best[k+11]!=null?"⭐ "+me.best[k+11]+"/"+testQ(k).length:"ابدأ الاختبار ▶"}`,"",()=>{mode="t";u=k;i=0;score=0;wrong=[];res=[];ans=[];R=testQ(k).map(o=>o.q);if(!R.length)return alert("لا توجد أسئلة في هذا الاختبار");ask()},g2));
 el("button","🚪 تسجيل الخروج","full",login)}
 function ask(){team(0);const x=U[u],q=R[i],it=q[0].length==1?q:["m",...q],ty=it[0];$.innerHTML="";
-el("p",`السؤال ${i+1} من ${R.length}`);if(q.ctx){const d=el("div",q.ctx,"c en");d.style.whiteSpace="pre-line"}if(x.r&&ty=="m")el("div",x.r,"c en");
-const title={m:it[1],t:it[1],o:"Put the words in the correct order.",p:it[1]}[ty];el("h3",title,"en");
-ans[i]=[title,ty=="p"?it[2].map(p=>p[0]+" = "+p[1]).join(" | "):ty=="o"?it[1]:ty=="t"?it[2].split("|")[0]:it[2]];
+el("p",`السؤال ${i+1} من ${R.length}`);if(q.ctx){const d=el("div",q.ctx,"c en");d.style.whiteSpace="pre-line";if(q[0]!="l")el("button","🔊 استمع للنص","",()=>say(q.ctx.split("\n").slice(1).join(" ")))}if(x.r&&ty=="m")el("div",x.r,"c en");
+const title={m:it[1],t:it[1],o:"Put the words in the correct order.",p:it[1],l:it[2]}[ty];el("h3",title,"en");if(ty=="m"||ty=="t")el("button","🔊 استمع للسؤال","",()=>say(title.replace(/_+/g," blank ")));
+ans[i]=[title,ty=="p"?it[2].map(p=>p[0]+" = "+p[1]).join(" | "):ty=="o"?it[1]:ty=="t"?it[2].split("|")[0]:ty=="l"?it[3]:it[2]];
 let done=false;
 const fin=(good,cor,exp)=>{if(done)return;done=true;res[i]=good;el("div",(good?"✅ أحسنت! ":"❌ الإجابة الصحيحة: "+cor+" — ")+exp,"c");nav()};
 const nav=()=>{if(nv)nv.remove();nv=el("div","","");nv.style.display="flex";nv.style.gap="8px";
 if(i>0)el("button","→ السابق","full",()=>{i--;ask()},nv);el("button",i+1<R.length?"التالي ←":"إنهاء ✔","full",()=>++i<R.length?ask():end(),nv);
 el("button","🏠","",()=>home(),nv)};let nv=null;
-if(ty=="m"){const opts=mix(it.slice(2,5));const bs=opts.map(o=>el("button",o,"full en",()=>{const good=o==it[2];
+if(ty=="l"){let pl=0;const pb=el("button","▶ استمع (مرتان)","full",()=>{if(pl>=2)return;pl++;say(it[1]);pb.textContent="▶ استمع ("+(2-pl)+" متبقية)"});
+const opts=mix(it.slice(3,6));const bs=opts.map(o=>el("button",o,"full en",()=>{const good=o==it[3];bs.forEach(b=>{if(b.textContent==it[3])b.className="full en ok"});if(!good)bs[opts.indexOf(o)].className="full en no";fin(good,it[3],"Transcript: "+it[1])}))}
+else if(ty=="m"){const opts=mix(it.slice(2,5));const bs=opts.map(o=>el("button",o,"full en",()=>{const good=o==it[2];
 bs.forEach(b=>{if(b.textContent==it[2])b.className="full en ok"});if(!good)bs[opts.indexOf(o)].className="full en no";fin(good,it[2],it[5]||"")}))}
 else if(ty=="t"){const inp=el("input","");inp.className="en";inp.placeholder="اكتب إجابتك";
 el("button","تحقق ✔","full",()=>{if(done||!inp.value.trim())return;fin(it[2].split("|").some(a=>nz(a)==nz(inp.value)),it[2].split("|")[0],it[3]||"")})}
@@ -103,11 +108,11 @@ out.innerHTML="";el("p",`المحاولات: ${f.length} | الطلاب: ${new S
 const t=el("table","",0,0,out);[["التاريخ","رقم الجلوس","الاسم","الوحدة","الدرجة"],...f.map(r=>[new Date(r[0]).toLocaleDateString("en-GB"),r[1],r[2],r[3],r[4]+"/4"])].forEach(r=>{const tr=el("tr","",0,0,t);r.forEach(c=>el("td",c,0,0,tr))})}
 draw();el("button","🧩 إدارة الأسئلة (إضافة / حذف)","full",()=>qman(key,0));el("button","🖨️ طباعة التقرير","full",()=>print());el("button","🔄 تحديث","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){alert("تعذّر التحديث")}});el("button","🏠 المنصة","full",login)}
 async function qman(key,k){team(0);$.innerHTML="";el("h2","🧩 إدارة الأسئلة");
-const sel=el("select","");U.forEach((x,j)=>{el("option",x.t,0,0,sel).value=j});sel.value=k;sel.onchange=()=>qman(key,+sel.value);
-el("p","أسئلة هذه الوحدة (اضغط 🗑 للحذف):");
-allQ(k).forEach(o=>{const t=o.q[0].length==1?o.q:["m",...o.q],row=el("div","","c en");el("span","["+t[0]+"] "+t[1],0,0,row);
+const sel=el("select","");[...U.map((x,j)=>["📚 تمارين: "+x.t,j]),...U.map((x,j)=>["📝 اختبار: "+x.t,j+8])].forEach(([t,v])=>{el("option",t,0,0,sel).value=v});sel.value=k;sel.onchange=()=>qman(key,+sel.value);
+el("p",k<8?"تمارين هذه الوحدة (اضغط 🗑 للحذف):":"أسئلة هذا الاختبار (اضغط 🗑 للحذف):");
+(k<8?allQ(k):testQ(k-8)).forEach(o=>{const t=o.q[0].length==1?o.q:["m",...o.q],row=el("div","","c en");el("span","["+t[0]+"] "+t[1],0,0,row);
 const b=el("button","🗑 حذف","",async()=>{if(b.textContent!="تأكيد الحذف؟"){b.textContent="تأكيد الحذف؟";return}
-try{await call({action:"delq",key,id:o.id,unit:k+1});await loadQs();qman(key,k)}catch(e){alert(e.message)}},row)});
+try{await call({action:"delq",key,id:o.id,unit:k<8?k+1:k+3});await loadQs();qman(key,k)}catch(e){alert(e.message)}},row)});
 el("h3","➕ إضافة سؤال جديد");const ty=el("select","");[["m","اختيار من متعدد"],["t","كتابة الإجابة"],["o","ترتيب كلمات"]].forEach(([v,t])=>{el("option",t,0,0,ty).value=v});
 const f=n=>{const i=el("input","");i.placeholder=n;i.className="en";return i};
 const qq=f(""),a=f("Correct answer"),w1=f("Wrong answer 1"),w2=f("Wrong answer 2"),ex=f("Explanation");
@@ -116,7 +121,7 @@ el("button","💾 حفظ السؤال","full",async()=>{const v=x=>x.value.trim(
 if(ty.value=="m"){if(!v(qq)||!v(a)||!v(w1)||!v(w2))return alert("املأ كل الحقول");q=["m",v(qq),v(a),v(w1),v(w2),v(ex)]}
 else if(ty.value=="t"){if(!v(qq)||!v(a))return alert("املأ السؤال والإجابة");q=["t",v(qq),v(a),v(ex)]}
 else{if(!v(qq))return alert("اكتب الجملة");q=["o",v(qq),v(ex)]}
-try{await call({action:"addq",key,unit:k+1,type:q[0],q});await loadQs();qman(key,k)}catch(e){alert(e.message)}});
+try{await call({action:"addq",key,unit:k<8?k+1:k+3,type:q[0],q});await loadQs();qman(key,k)}catch(e){alert(e.message)}});
 el("button","⬅ رجوع للتقرير","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){login()}})}
 login();loadQs();
 </script></body></html>
