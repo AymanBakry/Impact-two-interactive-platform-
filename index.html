@@ -52,9 +52,10 @@ const API="https://script.google.com/macros/s/AKfycbyYrmV3zNcVrzwrjstknLEJzo_HbE
 const $=document.getElementById("app");let me,seat,pin,u,i,score,wrong;
 const el=(tag,text,cls,fn,parent=$)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls||"";if(fn)e.onclick=fn;parent.appendChild(e);return e};
 async function call(data){const r=await fetch(API,{method:"POST",body:JSON.stringify({seat,pin,...data})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
-function login(){$.innerHTML="";me=seat=pin=null;el("div","🔐","pic");el("h2","ادخل برقم الجلوس والرمز السري");const a=el("input",""),b=el("input","");a.placeholder="رقم الجلوس";b.placeholder="الرمز السري";b.type="password";a.inputMode=b.inputMode="numeric";setTimeout(()=>{el("button","📊 لوحة الإحصائيات والتقارير 🔒","full",teacher);const t=el("div","","c en");el("button","🔧 فحص الاتصال","full",async()=>{t.textContent="...";try{const j=await (await fetch(API)).json();t.textContent="Link ends: "+API.slice(-14)+" | students: "+j.students+" | pins: "+j.pins}catch(e){t.textContent="Link ends: "+API.slice(-14)+" | Error: "+e.message}})});
-const m=el("p","");el("button","دخول","full",async()=>{seat=a.value.trim();pin=b.value.trim();m.textContent="⏳ جاري الدخول...";
-try{me=await call({action:"login"});home()}catch(e){m.textContent=e.message.includes("fetch")?"تعذّر الاتصال":e.message}})}
+function login(){$.innerHTML="";me=seat=pin=null;el("div","🔐","pic");el("h2","ادخل رقم الجلوس");const a=el("input","");a.placeholder="رقم الجلوس";a.inputMode="numeric";setTimeout(()=>{el("button","📊 لوحة الإحصائيات والتقارير 🔒","full",teacher);});
+const m=el("p","");el("button","دخول","full",async()=>{seat=a.value.trim();m.textContent="⏳ جاري الدخول...";
+try{me=await call({action:"login"});sure()}catch(e){m.textContent=e.message.includes("fetch")?"تعذّر الاتصال":e.message}})}
+function sure(){$.innerHTML="";el("div","👋","pic");el("h2","هل أنت: "+me.name+" ؟");el("button","✅ نعم، هذا أنا","full",home);el("button","❌ لا، رجوع","full",login)}
 const badge=p=>p>=280?["🏆","بطل Impact"]:p>=200?["🥇","متميز"]:p>=100?["🌟","نجم صاعد"]:["🌱","بداية موفقة"];
 function home(){$.innerHTML="";const [icon,title]=badge(me.points),done=Object.keys(me.best).length;el("div",icon,"pic");el("h2","أهلاً "+me.name);
 const st=el("div","","stats");[`${me.points}\nالنقاط`,`${done}/8\nالوحدات المنجزة`,`${title}\nوسامك`].forEach(t=>el("div",t,"c",0,st));
