@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -49,7 +48,7 @@ const U=[{t:'Unit 1 · Colour Matters',r:'Colours can change how we feel. Many p
 {t:'Unit 6 · Do You Think These Are Healthy?',r:'A fruit drink may look healthy, but some drinks contain a lot of sugar. It is important to read the label.',q:[['What should we read?', 'The label', 'The menu price', 'The poster', 'read the label'], ['How ___ sugar is in it?', 'much', 'many', 'few', 'sugar لا يُعد'], ['There are too ___ sweets in your bag.', 'many', 'much', 'little', 'sweets يُعد'], ['Food that is bad for your health is ___.', 'unhealthy', 'fresh', 'useful', 'un للنفي']]},
 {t:'Unit 7 · Art in the Open',r:'Artists painted a large mural on a school wall. It shows pearl divers and traditional boats of Bahrain.',q:[['What does the mural show?', 'Pearl divers and boats', 'Cars', 'Mountains', 'pearl divers'], ['The wall ___ by students last week.', 'was painted', 'painted', 'is painting', 'المبني للمجهول'], ['This statue ___ made of stone.', 'is', 'are', 'be', 'مفرد: is'], ['A large picture painted on a wall is a ___.', 'mural', 'novel', 'recipe', 'mural جدارية']]},
 {t:'Unit 8 · Don’t Panic!',r:'When the fire alarm rang, the students stayed calm. They left the building in a line and waited outside.',q:[['What did the students do?', 'Stayed calm and left', 'Hid inside', 'Ran and shouted', 'stayed calm'], ['If there is a fire, ___ the lift.', "don't use", 'not use', "doesn't use", 'أمر منفي'], ['You ___ follow the safety rules.', 'must', "mustn't", "can't", 'must للوجوب'], ['A sudden strong fear is ___.', 'panic', 'peace', 'pride', 'panic ذعر']]}];
-const API="https://script.google.com/macros/s/AKfycbyYrmV3zNcVrzwrjstknLEJzo_HbEG_W8pozZO3iN3POUCCi9odVOwgId9h6SU_ubzPZQ/exec";
+const API="https://script.google.com/macros/s/AKfycbwg0wCOvxI1QqitJH8a6gRsWGqX7Ypz5XICxeRikTFE3w4fF47RCV7HlNxFl2Ekc6NRRw/exec";
 const $=document.getElementById("app");let me,seat,pin,u,i,score,wrong;
 const el=(tag,text,cls,fn,parent=$)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls||"";if(fn)e.onclick=fn;parent.appendChild(e);return e};
 async function call(data){const r=await fetch(API,{method:"POST",body:JSON.stringify({seat,pin,...data})});const j=await r.json();if(j.error)throw new Error(j.error);if(j.name){j.best=j.best||{};j.points=j.points||0}return j}
