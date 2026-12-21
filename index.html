@@ -85,7 +85,7 @@ U.forEach((x,k)=>el("button",`${icons[k]}\n${x.t}\n${me.best[k+1]!=null?"⭐".re
 el("h2","📝 اختبارات الوحدات (بنمط KEY)");const g2=el("div","","grid");
 U.forEach((x,k)=>el("button",`📝\n${x.t}\n${me.best[k+11]!=null?"⭐ "+me.best[k+11]+"/"+testQ(k).length:"ابدأ الاختبار ▶"}`,"",()=>begin(k,"t",testQ(k).map(o=>o.q)),g2));
 el("button","🚪 تسجيل الخروج","full",login)}
-function begin(k,m,r,code){if(!r.length)return alert("لا توجد أسئلة هنا");UC=code||(m=="t"?k+11:k+1);mode=m;u=k;i=0;score=0;wrong=[];res=[];ans=[];R=r;ask()}
+function begin(k,m,r,code){if(!r.length)return alert("لا توجد أسئلة هنا");UC=code||(m=="t"?k+11:k+1);if(m!="n")call({action:"start",detail:String(UC)}).catch(()=>{});mode=m;u=k;i=0;score=0;wrong=[];res=[];ans=[];R=r;ask()}
 const startPractice=k=>begin(k,"p",mix(U[k].q).slice(0,4));
 function page(k,tab){team(0);$.innerHTML="";const x=U[k],D=UD[k],blk=BT[k][2],txt=blk[0].split("\n").slice(1).join(" ");el("h2",x.t,"en");
 const tb=el("div","","");tb.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center";
@@ -142,7 +142,7 @@ function draw(){const from=new Date();from.setHours(0,0,0,0);from.setDate(from.g
 const f=rows.filter(r=>!r[5]&&(days.value==0||new Date(r[0])>=from)&&(unit.value==0||r[3]==unit.value));
 out.innerHTML="";el("p",`المحاولات: ${f.length} | الطلاب: ${new Set(f.map(r=>r[1])).size} | المتوسط: ${f.length?Math.round(f.reduce((a,r)=>a+r[4],0)*25/f.length):0}%`,0,0,out);
 const t=el("table","",0,0,out);[["التاريخ","رقم الجلوس","الاسم","الوحدة","الدرجة"],...f.map(r=>[new Date(r[0]).toLocaleDateString("en-GB"),r[1],r[2],r[3],r[4]+"/4"])].forEach(r=>{const tr=el("tr","",0,0,t);r.forEach(c=>el("td",c,0,0,tr))})}
-draw();el("button","🧩 إدارة الأسئلة (إضافة / حذف)","full",()=>qman(key,0));el("button","🔄 إعادة فتح الأنشطة لطالب","full",()=>reopen(key));el("button","🖨️ طباعة التقرير","full",()=>print());el("button","🔄 تحديث","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){alert("تعذّر التحديث")}});el("button","🏠 المنصة","full",login)}
+draw();el("button","🧩 إدارة الأسئلة (إضافة / حذف)","full",()=>qman(key,0));el("button","🔄 إعادة فتح الأنشطة لطالب","full",()=>reopen(key));el("button","👁 من تصفّح المنصة؟ (متابعة الزوار)","full",()=>watch(key));el("button","👁 معاينة كل الأسئلة بالإجابات","full",()=>peek(key,0));el("button","🖨️ طباعة التقرير","full",()=>print());el("button","🔄 تحديث","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){alert("تعذّر التحديث")}});el("button","🏠 المنصة","full",login)}
 function keyHome(){team(0);$.innerHTML="";el("h2","🔑 اختبارات KEY (A2)");el("p","اختبارات تدريبية بنفس أجزاء Cambridge A2 Key: Notices, Reading, Gap-fill, Open cloze, Listening. ليست اختبارات رسمية.");
 KEY.forEach((t,j)=>el("button",`🔑 KEY Mock ${j+1}\n${me.best[21+j]!=null?"⭐ "+me.best[21+j]+"/"+flat(t).length:"ابدأ الاختبار ▶"}`,"full",()=>begin(0,"k",flat(t),21+j)));el("button","🎧 اختبارات استماع KEY (كل الاختبارات) ↗","full",()=>openL(LISTEN_ALL));el("button","🎧 KEY Listening Test 05 ↗","full",()=>openL(LISTEN_05));el("p","الاستماع على موقع خارجي خارج المنصة، ولا تُسجَّل درجاته هنا.");el("button","🏠 رجوع","full",home)}
 const pay=(c,f)=>{if(coins()<c)return alert("رصيدك غير كافٍ. أجب عن أسئلة لتجمع المزيد من العملات 🪙");addC(-c);f()};
@@ -158,6 +158,26 @@ function scramble(){let n=0,sc=0;const ws=mix(POOL().filter(p=>/^[a-z]+$/.test(p
 const go=()=>{$.innerHTML="";if(n>=5){el("div","🏆","pic");el("h2",`نتيجتك: ${sc} من 5`);return el("button","⬅ رجوع","full",games)}
 const [w,d]=ws[n];el("h2",`Unscramble the word ${n+1}/5`,"en");const sh=el("div",mix(w.split("")).join(" ").toUpperCase(),"c en");sh.style.cssText+="font-size:2.2rem;text-align:center;letter-spacing:6px";el("p","Hint: "+d,"en");const inp=el("input","");inp.className="en";
 el("button","تحقق ✔","full",()=>{const ok=inp.value.trim().toLowerCase()==w;if(ok)sc++;pop(ok?"✅ صحيح!":"❌ الكلمة: "+w);n++;setTimeout(go,900)});el("button","🔊 استمع","",()=>say(w))};go()}
+const backRep=key=>el("button","⬅ رجوع للتقرير","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){login()}});
+const cname=c=>c<=8?"تمارين: "+U[c-1].t:c<=18?"اختبار: "+U[c-11].t:"KEY Mock "+(c-20);
+async function watch(key,days=7){team(0);$.innerHTML="";el("h2","👁 من تصفّح المنصة؟");const m=el("p","⏳ جاري التحميل...");let r;
+try{r=await call({action:"activity",key})}catch(e){m.textContent=e.message;return backRep(key)}m.remove();
+const sel=el("select","");[[1,"اليوم"],[7,"آخر 7 أيام"],[0,"كل الفترة"]].forEach(([v,t])=>{el("option",t,0,0,sel).value=v});sel.value=days;
+const out=el("div","","c");function draw(){const from=new Date();from.setHours(0,0,0,0);from.setDate(from.getDate()-sel.value+1);
+const lg=r.log.filter(x=>sel.value==0||new Date(x[0])>=from),by={};
+lg.forEach(x=>{const k=String(x[1]).trim(),o=by[k]=by[k]||{n:x[2],v:0,last:x[0],act:""};if(x[3]=="login")o.v++;if(new Date(x[0])>=new Date(o.last)){o.last=x[0];if(x[3]=="start")o.act=cname(+x[4])}});
+const seen=Object.keys(by),miss=r.students.filter(s=>!by[s[0]]);out.innerHTML="";
+el("p",`دخل: ${seen.length} | لم يدخل: ${miss.length} من ${r.students.length}`,0,0,out);
+const t=el("table","",0,0,out);[["الطالب","مرات الدخول","آخر زيارة","آخر نشاط"],...seen.map(s=>[by[s].n+" ("+s+")",by[s].v,new Date(by[s].last).toLocaleString("en-GB"),by[s].act||"-"])].forEach(row=>{const tr=el("tr","",0,0,t);row.forEach(c=>el("td",c,0,0,tr))});
+el("h3","لم يدخلوا في هذه الفترة",0,0,out);el("div",miss.map(s=>s[1]).join(" ، ")||"—","en",0,out)}
+sel.onchange=draw;sel.parentNode.insertBefore(sel,out);draw();
+el("button","🔄 تحديث","full",()=>watch(key,+sel.value));el("button","🖨️ طباعة","full",()=>print());backRep(key)}
+function peek(key,k){team(0);$.innerHTML="";el("h2","👁 معاينة الأسئلة بالإجابات");
+const sel=el("select","");[...U.map((x,j)=>["📚 تمارين: "+x.t,j]),...U.map((x,j)=>["📝 اختبار: "+x.t,j+8]),...KEY.map((_,j)=>["🔑 KEY Mock "+(j+1),j+16])].forEach(([t,v])=>{el("option",t,0,0,sel).value=v});sel.value=k;sel.onchange=()=>peek(key,+sel.value);
+const list=k<8?allQ(k).map(o=>o.q):k<16?testQ(k-8).map(o=>o.q):flat(KEY[k-16]);el("p","عدد الأسئلة: "+list.length);
+list.forEach((q,n)=>{const it=q[0].length==1?q:["m",...q],ty=it[0],c=el("div","","c en");if(q.ctx)el("div",q.ctx.split("\n")[0],"",0,c).style.opacity=.7;
+const L=ty=="m"?[it[1],"✔ "+it[2],"✘ "+it[3],"✘ "+it[4]]:ty=="t"?[it[1],"✔ "+it[2].split("|").join("  /  ")]:ty=="o"?["Order the words: "+it[1]]:ty=="p"?[it[1],...it[2].map(p=>p[0]+" = "+p[1])]:["🎧 "+it[1],it[2],"✔ "+it[3],"✘ "+it[4],"✘ "+it[5]];
+L.forEach((l,x)=>{const d=el("div",(x==0?(n+1)+". ":"")+l,"",0,c);if(x==0)d.style.fontWeight=800})});backRep(key)}
 function reopen(key){team(0);$.innerHTML="";el("h2","🔄 إعادة فتح الأنشطة");el("p","اكتب أرقام الجلوس مفصولة بمسافة أو فاصلة. أو اكتب ALL لكل الطلاب (مع اختيار نشاط محدد).");
 const t=el("input","");t.placeholder="130511730, 130404357";t.className="en";
 const sel=el("select","");[["0","كل الأنشطة"],...U.map((x,k)=>[String(k+1),"📚 تمارين: "+x.t]),...U.map((x,k)=>[String(k+11),"📝 اختبار: "+x.t]),...KEY.map((_,k)=>[String(k+21),"🔑 KEY Mock "+(k+1)])].forEach(([v,n])=>{el("option",n,0,0,sel).value=v});
