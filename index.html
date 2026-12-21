@@ -31,7 +31,7 @@ button.full{padding:14px;font-size:18px}
 .team .m{text-align:center;padding:14px 8px;border-radius:14px;background:#0b1222;border:1px solid var(--line)}
 .team .role{font-size:.85rem;color:#9fb0d6;text-transform:uppercase;letter-spacing:2px}
 .team .nm{font-size:1.7rem;font-weight:800;color:#fff;line-height:1.3;margin-top:4px}
-.team .m.top{grid-column:1/-1;border-color:var(--ac)}.team .m.top .nm{font-size:2.1rem;color:var(--ac)}
+.team .m.top{grid-column:1/-1;border-color:var(--ac)}.team .m.top .nm{font-size:2.1rem}
 body{font-family:'Cairo','Nunito','Segoe UI',Tahoma,sans-serif;font-size:20px;font-weight:600}
 h1,h2,h3{font-weight:800}button{font-weight:700;min-height:52px;border-width:2px}.en{font-family:'Nunito','Segoe UI',sans-serif;font-weight:700}
 .c{border-radius:18px;padding:18px}
@@ -41,7 +41,6 @@ h1,h2,h3{font-weight:800}button{font-weight:700;min-height:52px;border-width:2px
 .coin{text-align:center;font-size:1.3rem;color:var(--ac);font-weight:800}
 @media print{:root{--tx:#000;--card:#fff;--ac:#000;--line:#999}body,header{background:#fff;box-shadow:none}button,input,select{display:none}}
 </style></head><body><main><header><div style="font-size:40px">📘✨</div><h1>Simple English</h1><div>الصف الثاني الإعدادي – مملكة البحرين</div><div class="en sch" style="text-align:center">Bilad Al Qadim Intermediate Boys' school</div></header>
-<div id="nav" style="display:flex;gap:8px;margin:12px 0"><button id="nb" class="full">↩ رجوع</button><button id="nf" class="full">تقدم ↪</button></div>
 <div id="app"></div><footer class="team en"><h3>OUR TEAM</h3><div class="row">
 <div class="m top"><div class="role">Principal</div><div class="nm">Mohamed Ibrahim</div></div>
 <div class="m"><div class="role">Assistant Principal</div><div class="nm">Abdulah Delaim</div></div>
@@ -172,9 +171,8 @@ else if(ty.value=="t"){if(!v(qq)||!v(a))return alert("املأ السؤال وا
 else{if(!v(qq))return alert("اكتب الجملة");q=["o",v(qq),v(ex)]}
 try{await call({action:"addq",key,unit:k<8?k+1:k+3,type:q[0],q});await loadQs();qman(key,k)}catch(e){alert(e.message)}});
 el("button","⬅ رجوع للتقرير","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){login()}})}
-const SCR={};["login","home","page","keyHome","games","teacher"].forEach(n=>{const f=window[n];SCR[n]=f;window[n]=function(...a){history.pushState({n,a},"");return f.apply(this,a)}});
+const SCR={};["login","home","page","keyHome","games","teacher"].forEach(n=>{const f=window[n];SCR[n]=f;window[n]=function(...a){const sa=a.filter(x=>typeof x=="number"||typeof x=="string");history.pushState({n,a:sa},"");return f.apply(this,a)}});
 history.replaceState({n:"login",a:[]},"");
 onpopstate=e=>{const st=e.state;if(!st||(!me&&st.n!="login"&&st.n!="teacher"))return SCR.login();SCR[st.n](...st.a)};
-document.getElementById("nb").onclick=()=>history.back();document.getElementById("nf").onclick=()=>history.forward();
 SCR.login();loadQs();
 </script></body></html>
