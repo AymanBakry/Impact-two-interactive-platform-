@@ -68,7 +68,7 @@ const BASE=U.map(x=>x.q.slice()),BT=U.map(x=>x.test);let EX=[],HID=new Set();
 function allQ(k){const o=[];BASE[k].forEach((q,j)=>{const id="b"+(k+1)+"_"+j;if(!HID.has(id))o.push({id,q})});EX.filter(e=>e.unit==k+1).forEach(e=>o.push({id:e.id,q:e.q}));return o}
 function testQ(k){const o=[];let j=0;BT[k].forEach(([c,its])=>its.forEach(i=>{const id="bt"+(k+1)+"_"+j++;if(!HID.has(id)){const a=[...i];a.ctx=c;o.push({id,q:a})}}));EX.filter(e=>e.unit==k+11).forEach(e=>{const a=[...e.q];a.ctx="Teacher question";o.push({id:e.id,q:a})});return o}
 async function loadQs(){try{const j=await call({action:"qs"});EX=j.qs.filter(r=>r.type!="hide");HID=new Set(j.qs.filter(r=>r.type=="hide").map(r=>r.id));U.forEach((x,k)=>{const a=allQ(k).map(o=>o.q);x.q=a.length?a:BASE[k]})}catch(e){}}
-const API="https://script.google.com/macros/s/AKfycbwg0wCOvxI1QqitJH8a6gRsWGqX7Ypz5XICxeRikTFE3w4fF47RCV7HlNxFl2Ekc6NRRw/exec";
+const API="https://script.google.com/macros/s/AKfycbwFXE13z4xxXSxWuVKNu5ATzt_ZVOGINtrZEh-MrPdwqSqLri9KMyMkb94qrInnFWhCjg/exec";
 const $=document.getElementById("app");let me,seat,pin,u,i,score,wrong;
 const el=(tag,text,cls,fn,parent=$)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls||"";if(fn)e.onclick=fn;parent.appendChild(e);return e};
 async function call(data){const r=await fetch(API,{method:"POST",body:JSON.stringify({seat,pin,...data})});const j=await r.json();if(j.error)throw new Error(j.error);if(j.name){j.best=j.best||{};j.points=j.points||0}return j}
