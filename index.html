@@ -67,7 +67,7 @@ const openL=u=>window.open(u,"_blank","noopener");
 const BASE=U.map(x=>x.q.slice()),BT=U.map(x=>x.test);let EX=[],HID=new Set();
 function allQ(k){const o=[];BASE[k].forEach((q,j)=>{const id="b"+(k+1)+"_"+j;if(!HID.has(id))o.push({id,q})});EX.filter(e=>e.unit==k+1).forEach(e=>o.push({id:e.id,q:e.q}));return o}
 function testQ(k){const o=[];let j=0;BT[k].forEach(([c,its])=>its.forEach(i=>{const id="bt"+(k+1)+"_"+j++;if(!HID.has(id)){const a=[...i];a.ctx=c;o.push({id,q:a})}}));EX.filter(e=>e.unit==k+11).forEach(e=>{const a=[...e.q];a.ctx="Teacher question";o.push({id:e.id,q:a})});return o}
-async function loadQs(){try{const j=await call({action:"qs"});EX=j.qs.filter(r=>r.type!="hide");HID=new Set(j.qs.filter(r=>r.type=="hide").map(r=>r.id));U.forEach((x,k)=>x.q=allQ(k).map(o=>o.q))}catch(e){}}
+async function loadQs(){try{const j=await call({action:"qs"});EX=j.qs.filter(r=>r.type!="hide");HID=new Set(j.qs.filter(r=>r.type=="hide").map(r=>r.id));U.forEach((x,k)=>{const a=allQ(k).map(o=>o.q);x.q=a.length?a:BASE[k]})}catch(e){}}
 const API="https://script.google.com/macros/s/AKfycbwg0wCOvxI1QqitJH8a6gRsWGqX7Ypz5XICxeRikTFE3w4fF47RCV7HlNxFl2Ekc6NRRw/exec";
 const $=document.getElementById("app");let me,seat,pin,u,i,score,wrong;
 const el=(tag,text,cls,fn,parent=$)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls||"";if(fn)e.onclick=fn;parent.appendChild(e);return e};
@@ -133,7 +133,7 @@ wrong.forEach(q=>el("div",`${q[0]} → ${q[1]}`,"c en"));const m=el("p","");
 const save=async()=>{if(mode=="n"){m.textContent="(تدريب بدون حفظ الدرجة)";retry.remove();back.hidden=false;return}m.textContent="⏳ جاري حفظ الدرجة...";try{me=await call({action:"save",unit:UC,score});m.textContent="✅ حُفظت الدرجة";retry.remove();back.hidden=false}catch(e){m.textContent="⚠️ لم تُحفظ الدرجة، أعد المحاولة";retry.hidden=false;back.hidden=false}};
 const retry=el("button","إعادة الحفظ","full",save),back=el("button","🏠 المنصة","full",home);retry.hidden=back.hidden=true;save()}
 function teacher(){team(0);$.innerHTML="";el("h2","📊 لوحة المعلم");const p=el("input",""),m=el("p","");p.type="password";p.placeholder="كلمة مرور المعلم";
-el("button","دخول","full",async()=>{m.textContent="⏳ جاري جلب البيانات...";try{const key=p.value;dash((await call({action:"report",key})).rows,key)}catch(e){m.textContent=e.message.includes("fetch")?"تعذّر الاتصال":e.message}});el("button","🏠 المنصة","full",login)}
+el("button","دخول","full",async()=>{m.textContent="⏳ جاري جلب البيانات...";try{const key=p.value;dash((await call({action:"report",key})).rows,key)}catch(e){m.textContent=e.message.includes("fetch")?"تعذّر الاتصال":e.message}});const info=el("div","","c en");const chk=async()=>{info.textContent="...";try{const j=await (await fetch(API)).json();info.textContent="Page build 12 | Link ends: "+API.slice(-14)+" | Server: "+(j.version||"OLD ❌ (redeploy Code.gs)")}catch(e){info.textContent="Page build 12 | Link ends: "+API.slice(-14)+" | Error: "+e.message}};el("button","🔧 فحص الخادم","full",chk);chk();el("button","🏠 المنصة","full",login)}
 function dash(rows,key){team(0);$.innerHTML="";el("h2","تقرير استخدام Simple English");
 const sel=list=>{const x=el("select","");list.forEach(([v,t])=>{el("option",t,0,0,x).value=v});x.onchange=draw;return x};
 const days=sel([[0,"كل الأوقات"],[1,"اليوم"],[7,"آخر 7 أيام"]]),unit=sel([[0,"كل الوحدات"],...U.map((x,k)=>[k+1,x.t])]);
@@ -142,7 +142,7 @@ function draw(){const from=new Date();from.setHours(0,0,0,0);from.setDate(from.g
 const f=rows.filter(r=>!r[5]&&(days.value==0||new Date(r[0])>=from)&&(unit.value==0||r[3]==unit.value));
 out.innerHTML="";el("p",`المحاولات: ${f.length} | الطلاب: ${new Set(f.map(r=>r[1])).size} | المتوسط: ${f.length?Math.round(f.reduce((a,r)=>a+r[4],0)*25/f.length):0}%`,0,0,out);
 const t=el("table","",0,0,out);[["التاريخ","رقم الجلوس","الاسم","الوحدة","الدرجة"],...f.map(r=>[new Date(r[0]).toLocaleDateString("en-GB"),r[1],r[2],r[3],r[4]+"/4"])].forEach(r=>{const tr=el("tr","",0,0,t);r.forEach(c=>el("td",c,0,0,tr))})}
-draw();el("button","🧩 إدارة الأسئلة (إضافة / حذف)","full",()=>qman(key,0));el("button","🔄 إعادة فتح الأنشطة لطالب","full",()=>reopen(key));el("button","👁 من تصفّح المنصة؟ (متابعة الزوار)","full",()=>watch(key));el("button","👁 معاينة كل الأسئلة بالإجابات","full",()=>peek(key,0));el("button","🖨️ طباعة التقرير","full",()=>print());el("button","🔄 تحديث","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){alert("تعذّر التحديث")}});el("button","🏠 المنصة","full",login)}
+draw();el("button","🧩 إدارة الأسئلة (إضافة / حذف)","full",()=>qman(key,0));el("button","🔄 إعادة فتح الأنشطة لطالب","full",()=>reopen(key));el("button","⚠️ إعادة فتح كل الأنشطة لكل الطلاب","full",()=>reopenAll(key));el("button","👁 من تصفّح المنصة؟ (متابعة الزوار)","full",()=>watch(key));el("button","👁 معاينة كل الأسئلة بالإجابات","full",()=>peek(key,0));el("button","🖨️ طباعة التقرير","full",()=>print());el("button","🔄 تحديث","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){alert("تعذّر التحديث")}});el("button","🏠 المنصة","full",login)}
 function keyHome(){team(0);$.innerHTML="";el("h2","🔑 اختبارات KEY (A2)");el("p","اختبارات تدريبية بنفس أجزاء Cambridge A2 Key: Notices, Reading, Gap-fill, Open cloze, Listening. ليست اختبارات رسمية.");
 KEY.forEach((t,j)=>el("button",`🔑 KEY Mock ${j+1}\n${me.best[21+j]!=null?"⭐ "+me.best[21+j]+"/"+flat(t).length:"ابدأ الاختبار ▶"}`,"full",()=>begin(0,"k",flat(t),21+j)));el("button","🎧 اختبارات استماع KEY (كل الاختبارات) ↗","full",()=>openL(LISTEN_ALL));el("button","🎧 KEY Listening Test 05 ↗","full",()=>openL(LISTEN_05));el("p","الاستماع على موقع خارجي خارج المنصة، ولا تُسجَّل درجاته هنا.");el("button","🏠 رجوع","full",home)}
 const pay=(c,f)=>{if(coins()<c)return alert("رصيدك غير كافٍ. أجب عن أسئلة لتجمع المزيد من العملات 🪙");addC(-c);f()};
@@ -161,7 +161,7 @@ el("button","تحقق ✔","full",()=>{const ok=inp.value.trim().toLowerCase()==
 const backRep=key=>el("button","⬅ رجوع للتقرير","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){login()}});
 const cname=c=>c<=8?"تمارين: "+U[c-1].t:c<=18?"اختبار: "+U[c-11].t:"KEY Mock "+(c-20);
 async function watch(key,days=7){team(0);$.innerHTML="";el("h2","👁 من تصفّح المنصة؟");const m=el("p","⏳ جاري التحميل...");let r;
-try{r=await call({action:"activity",key})}catch(e){m.textContent=e.message;return backRep(key)}m.remove();
+try{r=await call({action:"activity",key})}catch(e){m.textContent=e.message.includes("الجلوس")?"الصفحة تتصل بنسخة Apps Script قديمة أو برابط مختلف. اضغط «فحص الخادم» في شاشة دخول المعلم وأرسل لي النتيجة.":e.message;return backRep(key)}m.remove();
 const sel=el("select","");[[1,"اليوم"],[7,"آخر 7 أيام"],[0,"كل الفترة"]].forEach(([v,t])=>{el("option",t,0,0,sel).value=v});sel.value=days;
 const out=el("div","","c");function draw(){const from=new Date();from.setHours(0,0,0,0);from.setDate(from.getDate()-sel.value+1);
 const lg=r.log.filter(x=>sel.value==0||new Date(x[0])>=from),by={};
@@ -178,13 +178,17 @@ const list=k<8?allQ(k).map(o=>o.q):k<16?testQ(k-8).map(o=>o.q):flat(KEY[k-16]);e
 list.forEach((q,n)=>{const it=q[0].length==1?q:["m",...q],ty=it[0],c=el("div","","c en");if(q.ctx)el("div",q.ctx.split("\n")[0],"",0,c).style.opacity=.7;
 const L=ty=="m"?[it[1],"✔ "+it[2],"✘ "+it[3],"✘ "+it[4]]:ty=="t"?[it[1],"✔ "+it[2].split("|").join("  /  ")]:ty=="o"?["Order the words: "+it[1]]:ty=="p"?[it[1],...it[2].map(p=>p[0]+" = "+p[1])]:["🎧 "+it[1],it[2],"✔ "+it[3],"✘ "+it[4],"✘ "+it[5]];
 L.forEach((l,x)=>{const d=el("div",(x==0?(n+1)+". ":"")+l,"",0,c);if(x==0)d.style.fontWeight=800})});backRep(key)}
+function reopenAll(key){team(0);$.innerHTML="";el("h2","⚠️ إعادة فتح كل الأنشطة لكل الطلاب");
+el("p","سيظهر كل شيء كأنه لم يُحل لجميع الطلاب، وتتصفّر نقاطهم. النتائج القديمة تُخفى ولا تُحذف من الجدول. للتأكيد اكتب كلمة: تأكيد");
+const t=el("input",""),m=el("p","");el("button","🔄 تنفيذ","full",async()=>{if(t.value.trim()!="تأكيد")return m.textContent="اكتب كلمة (تأكيد) أولاً";m.textContent="⏳ جاري التنفيذ...";
+try{const r=await call({action:"reset",key,target:"ALL",unit:0,confirm:"YES"});m.textContent="✅ تمت إعادة فتح "+r.n+" نتيجة لكل الطلاب"}catch(e){m.textContent=e.message.includes("الجلوس")?"الخادم المنشور قديم. حدّث Code.gs وانشر إصداراً جديداً.":e.message}});backRep(key)}
 function reopen(key){team(0);$.innerHTML="";el("h2","🔄 إعادة فتح الأنشطة");el("p","اكتب أرقام الجلوس مفصولة بمسافة أو فاصلة. أو اكتب ALL لكل الطلاب (مع اختيار نشاط محدد).");
 const t=el("input","");t.placeholder="130511730, 130404357";t.className="en";
 const sel=el("select","");[["0","كل الأنشطة"],...U.map((x,k)=>[String(k+1),"📚 تمارين: "+x.t]),...U.map((x,k)=>[String(k+11),"📝 اختبار: "+x.t]),...KEY.map((_,k)=>[String(k+21),"🔑 KEY Mock "+(k+1)])].forEach(([v,n])=>{el("option",n,0,0,sel).value=v});
 const m=el("p",""),ok="تأكيد؟ ستُخفى النتائج السابقة";
 const b=el("button","إعادة فتح","full",async()=>{if(!t.value.trim())return alert("اكتب رقم جلوس واحداً على الأقل");
 if(b.textContent!=ok){b.textContent=ok;return}b.textContent="إعادة فتح";m.textContent="⏳ جاري التنفيذ...";
-try{const r=await call({action:"reset",key,target:t.value,unit:+sel.value});m.textContent="✅ تمت إعادة فتح "+r.n+" نتيجة"}catch(e){m.textContent=e.message}});
+try{const r=await call({action:"reset",key,target:t.value,unit:+sel.value});m.textContent="✅ تمت إعادة فتح "+r.n+" نتيجة"}catch(e){m.textContent=e.message.includes("الجلوس")?"الصفحة تتصل بنسخة Apps Script قديمة أو برابط مختلف. اضغط «فحص الخادم» في شاشة دخول المعلم وأرسل لي النتيجة.":e.message}});
 el("button","⬅ رجوع للتقرير","full",async()=>{try{dash((await call({action:"report",key})).rows,key)}catch(e){login()}})}
 async function qman(key,k){team(0);$.innerHTML="";el("h2","🧩 إدارة الأسئلة");
 const sel=el("select","");[...U.map((x,j)=>["📚 تمارين: "+x.t,j]),...U.map((x,j)=>["📝 اختبار: "+x.t,j+8])].forEach(([t,v])=>{el("option",t,0,0,sel).value=v});sel.value=k;sel.onchange=()=>qman(key,+sel.value);
@@ -192,6 +196,9 @@ el("p",k<8?"تمارين هذه الوحدة (اضغط 🗑 للحذف):":"أس�
 (k<8?allQ(k):testQ(k-8)).forEach(o=>{const t=o.q[0].length==1?o.q:["m",...o.q],row=el("div","","c en");el("span","["+t[0]+"] "+t[1],0,0,row);
 const b=el("button","🗑 حذف","",async()=>{if(b.textContent!="تأكيد الحذف؟"){b.textContent="تأكيد الحذف؟";return}
 try{await call({action:"delq",key,id:o.id,unit:k<8?k+1:k+3});await loadQs();qman(key,k)}catch(e){alert(e.message)}},row)});
+{const hid=(k<8?BASE[k].map((q,j)=>({id:"b"+(k+1)+"_"+j,q})):(()=>{const o=[];let j=0;BT[k-8].forEach(([c,its])=>its.forEach(i=>{o.push({id:"bt"+(k-7)+"_"+j++,q:i})}));return o})()).filter(o=>HID.has(o.id));
+if(hid.length){el("h3","🗃 أسئلة محذوفة (اضغط ↩ للاسترجاع)");hid.forEach(o=>{const t=o.q[0].length==1?o.q:["m",...o.q],row=el("div","","c en");el("span","["+t[0]+"] "+t[1],0,0,row);
+el("button","↩ استرجاع","",async()=>{try{await call({action:"delq",key,id:o.id,restore:1,unit:k<8?k+1:k+3});await loadQs();qman(key,k)}catch(e){alert(e.message)}},row)})}}
 el("h3","➕ إضافة سؤال جديد");const ty=el("select","");[["m","اختيار من متعدد"],["t","كتابة الإجابة"],["o","ترتيب كلمات"]].forEach(([v,t])=>{el("option",t,0,0,ty).value=v});
 const f=n=>{const i=el("input","");i.placeholder=n;i.className="en";return i};
 const qq=f(""),a=f("Correct answer"),w1=f("Wrong answer 1"),w2=f("Wrong answer 2"),ex=f("Explanation");
